@@ -50,8 +50,7 @@ export function localDirection(
   // Dominant-language detection: a single mentioned character must not flip
   // a long passage. English needs several Latin letters per word while one
   // kana/kanji carries a morpheme, so the neutral point sits below 0.5.
-  // Ignore code and URLs so identifiers do not affect prose language detection.
-  const prose = text.replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+/g, '');
+  const prose = text.replace(/https?:\/\/[!-~]+/g, '');
   const japaneseChars = (
     prose.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu) ?? []
   ).length;
@@ -69,15 +68,7 @@ export function validateLocalInput(text: string): void {
   if (!text.trim()) throw new Error('Enter text to translate.');
 }
 
-export function validateLocalOutput(text: string, source = ''): void {
-  const protectedParts = (source.match(/```[\s\S]*?```|`[^`]+`|https?:\/\/[^\s)<>]+/g) ?? []).map(
-    part => (part.startsWith('http') ? part.replace(/[.,!?;:。！？、]+$/, '') : part),
-  );
-  if (protectedParts.some(part => !text.includes(part))) {
-    throw new Error(
-      'The translation did not preserve code or URLs. Try translating the prose separately.',
-    );
-  }
+export function validateLocalOutput(text: string): void {
   if (!text.trim() || /(.{12,})\1{3,}/su.test(text))
     throw new Error('Could not generate a valid translation. Try a shorter passage.');
 }

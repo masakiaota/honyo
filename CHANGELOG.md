@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 0.8.0 (2026-12-28)
+
+### Features
+
+* コードを含む文章を、コード内のコメントも含めて翻訳。
+* URLの直後に日本語が続く文章の言語を正しく判定。
+
 ## 0.7.5 (2026-11-13)
 
 ### Bug Fixes
