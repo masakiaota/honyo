@@ -6,6 +6,7 @@ it.each([
   ['設定', 'Japanese', 'English'],
   ['Run `設定` now.', 'English', 'Japanese'],
   ['GitHub の Releases ページを開く', 'Japanese', 'English'],
+  ['`https://example.com`を開いてください。', 'Japanese', 'English'],
   [
     'Removed the script-based language check. UI text such as あ no longer triggers a false error.',
     'English',
