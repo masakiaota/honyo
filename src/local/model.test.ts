@@ -46,3 +46,13 @@ it('allows UI literals in English output', () => {
 it('does not accept damaged URLs as successful translations', () => {
   expect(() => validateLocalOutput('サイト', 'Visit https://example.com')).toThrow();
 });
+
+it.each([
+  [
+    '{"url":"https://example.com","label":"Hello"}',
+    '{"url":"https://example.com","label":"こんにちは"}',
+  ],
+  ['Open `https://example.com`.', '「https://example.com」を開く。'],
+])('does not treat delimiters around a URL as part of it: %s', (source, translation) => {
+  expect(() => validateLocalOutput(translation, source)).not.toThrow();
+});

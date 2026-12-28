@@ -70,7 +70,7 @@ export function validateLocalInput(text: string): void {
 }
 
 export function validateLocalOutput(text: string, source = ''): void {
-  const urls = (source.match(/https?:\/\/[^\s)<>]+/g) ?? []).map(url =>
+  const urls = (source.match(/https?:\/\/[^\s)<>"'`]+/g) ?? []).map(url =>
     url.replace(/[.,!?;:。！？、]+$/, ''),
   );
   if (urls.some(url => !text.includes(url))) {
