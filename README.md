@@ -94,7 +94,7 @@ Weights stay resident while selected and preload when Honyo starts. Only one mod
 
 Models are saved under `~/Library/Application Support/Honyo/models`, outside Git and the application bundle. Downloads use a pinned revision and SHA-256 verification. You can cancel or retry downloads and delete the model in Settings. Interrupted downloads restart from the beginning. No Python installation, model conversion or external inference server is needed.
 
-Offline translations stream into the popup when streaming is enabled in General settings. Custom translation prompts and AI prompt generation are not supported by this translation-only integration. Technical terminology and ambiguous text can still be mistranslated; validation detects empty output, loops, truncation, damaged URLs, and some wrong-language output, but cannot prove semantic accuracy. See the [PLaMo verification instructions](docs/local-mlx-runtime.md).
+Offline translations stream into the popup when streaming is enabled in General settings. Custom translation prompts and AI prompt generation are not supported by this translation-only integration. Technical terminology and ambiguous text can still be mistranslated; validation detects empty output, loops, truncation, and some wrong-language output, but cannot prove semantic accuracy. See the [PLaMo verification instructions](docs/local-mlx-runtime.md).
 
 ### Connect with ChatGPT
 

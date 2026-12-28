@@ -33,9 +33,6 @@ export interface LocalResult {
   targetLanguage: string;
 }
 
-// Stops at quotes and brackets so that text next to a URL is not taken as part of it.
-const URL_PATTERN = /https?:\/\/[^\s)<>"'`]+/g;
-
 export function localDirection(
   text: string,
   primary: string,
@@ -53,8 +50,7 @@ export function localDirection(
   // Dominant-language detection: a single mentioned character must not flip
   // a long passage. English needs several Latin letters per word while one
   // kana/kanji carries a morpheme, so the neutral point sits below 0.5.
-  // Ignore URLs so they do not affect prose language detection.
-  const prose = text.replace(URL_PATTERN, '');
+  const prose = text.replace(/https?:\/\/[!-~]+/g, '');
   const japaneseChars = (
     prose.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu) ?? []
   ).length;
@@ -72,11 +68,7 @@ export function validateLocalInput(text: string): void {
   if (!text.trim()) throw new Error('Enter text to translate.');
 }
 
-export function validateLocalOutput(text: string, source = ''): void {
-  const urls = (source.match(URL_PATTERN) ?? []).map(url => url.replace(/[.,!?;:。！？、]+$/, ''));
-  if (urls.some(url => !text.includes(url))) {
-    throw new Error('The translation did not preserve URLs. Try translating the prose separately.');
-  }
+export function validateLocalOutput(text: string): void {
   if (!text.trim() || /(.{12,})\1{3,}/su.test(text))
     throw new Error('Could not generate a valid translation. Try a shorter passage.');
 }

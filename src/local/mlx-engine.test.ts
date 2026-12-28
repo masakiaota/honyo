@@ -596,19 +596,6 @@ it.each([
   expect(fake.spawn).toHaveBeenCalledOnce();
 });
 
-it('runs output preservation validators for URLs', async () => {
-  const value = engine();
-  const pending = value.translate('Use `foo()` at https://example.org', 'Japanese', 'English');
-  const rejected = expect(pending).rejects.toThrow('preserve URLs');
-  await tick();
-  child().result(child().request());
-  await rejected;
-  const valid = value.translate('Use `foo()` at https://example.org', 'Japanese', 'English');
-  await tick();
-  child().result(child().request(1), { response: '`foo()`をhttps://example.orgで使う' });
-  await expect(valid).resolves.toHaveProperty('translation', '`foo()`をhttps://example.orgで使う');
-});
-
 it('rejects disagreement between streamed deltas and the final result', async () => {
   const current = await started(engine());
   const rejected = expect(current.promise).rejects.toThrow('protocol');

@@ -4,9 +4,8 @@ it.each([
   ['Please save your work.', 'English', 'Japanese'],
   ['保存してください。', 'Japanese', 'English'],
   ['設定', 'Japanese', 'English'],
-  ['Run `設定` now.', 'English', 'Japanese'],
-  ['GitHub の Releases ページを開く', 'Japanese', 'English'],
   ['`https://example.com`を開いてください。', 'Japanese', 'English'],
+  ['GitHub の Releases ページを開く', 'Japanese', 'English'],
   [
     'Removed the script-based language check. UI text such as あ no longer triggers a false error.',
     'English',
@@ -28,32 +27,4 @@ it('rejects empty and looping output', () => {
   expect(() => validateLocalOutput('')).toThrow();
   expect(() => validateLocalOutput('This is a repeated phrase.'.repeat(5))).toThrow();
   expect(() => validateLocalOutput('Not everyone agrees.')).not.toThrow();
-});
-
-it('allows UI literals in English output', () => {
-  const source =
-    'タスクバーの IME の表示がずっと「A」のまま Meltype が Windows の IME を OFF にしているためです。';
-  expect(() =>
-    validateLocalOutput(
-      'The taskbar IME shows "A" because Meltype turns Windows IME OFF. The mode is shown by "あ"/"A".',
-      source,
-    ),
-  ).not.toThrow();
-  expect(() =>
-    validateLocalOutput('Right-click the tray icon and adjust "自動判定の強さ".', source),
-  ).not.toThrow();
-});
-
-it('does not accept damaged URLs as successful translations', () => {
-  expect(() => validateLocalOutput('サイト', 'Visit https://example.com')).toThrow();
-});
-
-it.each([
-  [
-    '{"url":"https://example.com","label":"Hello"}',
-    '{"url":"https://example.com","label":"こんにちは"}',
-  ],
-  ['Open `https://example.com`.', '「https://example.com」を開く。'],
-])('does not treat delimiters around a URL as part of it: %s', (source, translation) => {
-  expect(() => validateLocalOutput(translation, source)).not.toThrow();
 });

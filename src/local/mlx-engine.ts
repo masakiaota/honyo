@@ -446,7 +446,7 @@ export class MlxEngine {
         );
       else
         try {
-          validateLocalOutput(frame.response.trim(), operation.source);
+          validateLocalOutput(frame.response.trim());
         } catch (error) {
           rejected = error instanceof Error ? error : protocolError();
         }
