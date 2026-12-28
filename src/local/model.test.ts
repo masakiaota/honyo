@@ -43,8 +43,6 @@ it('allows UI literals in English output', () => {
   ).not.toThrow();
 });
 
-it('does not accept damaged code or URLs as successful translations', () => {
-  expect(() => validateLocalOutput('実行する', 'Run `npm install`')).toThrow();
+it('does not accept damaged URLs as successful translations', () => {
   expect(() => validateLocalOutput('サイト', 'Visit https://example.com')).toThrow();
-  expect(() => validateLocalOutput('Run `日本語`', '`日本語`を実行する')).not.toThrow();
 });

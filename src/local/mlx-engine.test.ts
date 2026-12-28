@@ -596,10 +596,10 @@ it.each([
   expect(fake.spawn).toHaveBeenCalledOnce();
 });
 
-it('runs output preservation validators for code and URLs', async () => {
+it('runs output preservation validators for URLs', async () => {
   const value = engine();
   const pending = value.translate('Use `foo()` at https://example.org', 'Japanese', 'English');
-  const rejected = expect(pending).rejects.toThrow('preserve code or URLs');
+  const rejected = expect(pending).rejects.toThrow('preserve URLs');
   await tick();
   child().result(child().request());
   await rejected;
