@@ -307,7 +307,13 @@ function pinSelectedModel(models: Partial<Record<Provider, AIModelInfo[]>>): voi
   if (!key || key === CUSTOM_MODEL_ID) return;
 
   const info = buildAvailableModels(cache)[key] ?? AI_MODELS[key];
-  if (!info || info.provider === 'local' || info.provider === 'chatgpt') return;
+  if (
+    !info ||
+    info.provider === 'local' ||
+    info.provider === 'compatible' ||
+    info.provider === 'chatgpt'
+  )
+    return;
 
   const list = models[info.provider];
   if (!list) {

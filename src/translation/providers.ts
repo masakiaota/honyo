@@ -1,3 +1,4 @@
+import { compatibleText } from './compatible.ts';
 import type { Config } from '../config/types.ts';
 import { getApiKeys } from '../config/index.ts';
 import { getSelectedModelInfo, getOpenAIRequestOptions } from '../reasoning-effort.ts';
@@ -19,6 +20,18 @@ export async function generateModelText(
   }
   if (!model) throw new Error('Choose an available model in Model Settings.');
   if (model.provider === 'local') throw new Error('The offline model only supports translation.');
+  if (model.provider === 'compatible') {
+    const text = await compatibleText(
+      config.compatibleBaseUrl,
+      getApiKeys().compatible,
+      model.model,
+      instructions,
+      input,
+      signal,
+    );
+    onText?.(text);
+    return text;
+  }
   const options = {
     model: model.model,
     instructions,

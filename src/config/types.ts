@@ -1,4 +1,5 @@
 export interface ApiKeys {
+  compatible?: { baseUrl: string; key: string };
   anthropic: string;
   openai: string;
   google: string;
@@ -8,7 +9,7 @@ export type DisplayMode = 'notification' | 'popup';
 
 export interface CustomModel {
   model: string;
-  provider: 'anthropic' | 'openai' | 'google';
+  provider: 'compatible' | 'anthropic' | 'openai' | 'google';
 }
 
 export const OPENAI_REASONING_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
@@ -16,9 +17,10 @@ export const OPENAI_REASONING_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh
 export type OpenAIReasoningEffort = (typeof OPENAI_REASONING_EFFORTS)[number];
 
 export interface Config {
+  compatibleBaseUrl?: string;
   modelHistory?: Partial<
     Record<
-      'local' | 'chatgpt' | 'openai' | 'anthropic' | 'google',
+      'local' | 'compatible' | 'chatgpt' | 'openai' | 'anthropic' | 'google',
       { modelId: string; customModel: string }
     >
   >;

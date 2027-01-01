@@ -94,3 +94,25 @@ it('drops a saved effort when the selected model does not support it', () => {
     ).effort,
   ).toBeNull();
 });
+
+it('restores the compatible server and model without changing the built-in model list', () => {
+  const draft: ModelDraft = {
+    provider: 'compatible',
+    modelId: 'custom-model',
+    customModel: 'my-local-id',
+    baseUrl: 'http://127.0.0.1:11434/v1/',
+    effort: null,
+    fast: false,
+  };
+  const saved = applyModelDraft(config, draft, catalog);
+  expect(saved.compatibleBaseUrl).toBe('http://127.0.0.1:11434/v1');
+  expect(saved.customModel).toEqual({ provider: 'compatible', model: 'my-local-id' });
+  expect(draftForModel(saved, saved.aiModel, resolveDraft(draft, catalog))).toEqual({
+    ...draft,
+    baseUrl: saved.compatibleBaseUrl,
+  });
+  expect(config.compatibleBaseUrl).toBeUndefined();
+  expect(() => applyModelDraft(config, { ...draft, baseUrl: 'not a URL' }, catalog)).toThrow(
+    /base URL/,
+  );
+});

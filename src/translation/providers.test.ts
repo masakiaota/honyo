@@ -127,3 +127,34 @@ it.each(['anthropic', 'google'] as const)(
     expect(timeoutSignal).toHaveBeenCalledWith(120_000);
   },
 );
+
+it('uses Chat Completions without borrowing the OpenAI key', async () => {
+  mock.model.mockReturnValue({ provider: 'compatible', model: 'local-id', name: 'Local' });
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json({ choices: [{ message: { content: '翻訳' } }] }));
+  const emit = vi.fn();
+  const input = '  🦋春봄'.repeat(310);
+  const result = await generateModelText(
+    { ...config, compatibleBaseUrl: 'http://127.0.0.1:11434/v1/' },
+    'Translate',
+    input,
+    emit,
+  );
+  expect(result).toBe('翻訳');
+  expect(emit).toHaveBeenCalledWith('翻訳');
+  expect(send).toHaveBeenCalledTimes(1);
+  const [url, options] = send.mock.calls[0] ?? [];
+  expect(url).toBe('http://127.0.0.1:11434/v1/chat/completions');
+  expect(options?.redirect).toBe('error');
+  expect(new Headers(options?.headers).has('authorization')).toBe(false);
+  expect(JSON.parse(options?.body as string)).toEqual({
+    model: 'local-id',
+    messages: [
+      { role: 'system', content: 'Translate' },
+      { role: 'user', content: input },
+    ],
+    stream: false,
+  });
+  expect(mock.request).not.toHaveBeenCalled();
+});
