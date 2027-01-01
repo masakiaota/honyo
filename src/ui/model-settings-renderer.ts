@@ -16,6 +16,8 @@ import type { LocalState } from '../local/index.ts';
     saved: ModelDraft;
   }
   interface State {
+    compatibleBaseUrl: string;
+    compatibleKeyUrl: string;
     chatgpt: ChatGPTState;
     providers: Array<{ id: AIProvider; name: string; status: string }>;
     models: Model[];
@@ -85,6 +87,7 @@ import type { LocalState } from '../local/index.ts';
           fast: false,
         };
   function reset(): void {
+    $<HTMLInputElement>('provider-api-key').value = '';
     draft = active();
     baseline = JSON.stringify(draft);
     drafts.clear();
@@ -102,6 +105,7 @@ import type { LocalState } from '../local/index.ts';
         model?.saved ?? {
           provider,
           modelId: id,
+          ...(provider === 'compatible' ? { baseUrl: state.compatibleBaseUrl } : {}),
           customModel:
             state.history[provider]?.customModel ??
             (state.custom?.provider === provider ? state.custom.model : ''),
@@ -128,11 +132,12 @@ import type { LocalState } from '../local/index.ts';
         state.models.some(m => m.provider === provider && m.id === remembered))
         ? remembered
         : (state.models.find(m => m.provider === provider)?.id ?? '');
-    selectModel(id);
+    selectModel(provider === 'compatible' ? CUSTOM_MODEL_ID : id);
   }
   function invalid(): string {
     if (!state || !draft) return 'Loading model settings…';
     const p = state.providers.find(p => p.id === draft?.provider);
+    if (draft.provider === 'compatible' && !draft.baseUrl?.trim()) return 'Enter a base URL.';
     if (draft.modelId !== CUSTOM_MODEL_ID && !chosen()) return 'Choose an available model.';
     if (draft.modelId === CUSTOM_MODEL_ID && !draft.customModel.trim()) return 'Enter a model ID.';
     if (draft.provider === 'local') {
@@ -189,7 +194,12 @@ import type { LocalState } from '../local/index.ts';
         /^(Ready|API key saved|Connected)/.test(provider.status),
       );
     }
-    const api = ['openai', 'anthropic', 'google'].includes(draft.provider);
+    const compatible = draft.provider === 'compatible';
+    const api = compatible || ['openai', 'anthropic', 'google'].includes(draft.provider);
+    $('compatible-connection').hidden = !compatible;
+    const base = $<HTMLInputElement>('compatible-url');
+    base.disabled = locked;
+    if (base.value !== (draft.baseUrl ?? '')) base.value = draft.baseUrl ?? '';
     $('api-connection').hidden = !api;
     $('chatgpt-connection').hidden = draft.provider !== 'chatgpt';
     const account = $<HTMLSelectElement>('chatgpt-account');
@@ -206,7 +216,11 @@ import type { LocalState } from '../local/index.ts';
     $('connection-summary').textContent =
       draft.provider === 'local'
         ? 'Runs on this Mac. No account or API key needed.'
-        : (state.providers.find(p => p.id === draft?.provider)?.status ?? '');
+        : compatible
+          ? state.compatibleKeyUrl
+            ? 'Key saved for ' + state.compatibleKeyUrl
+            : 'API key optional'
+          : (state.providers.find(p => p.id === draft?.provider)?.status ?? '');
     for (const id of ['model-key-save', 'model-key-remove', 'provider-api-key'])
       $<HTMLButtonElement>(id).disabled = locked;
     const select = $<HTMLSelectElement>('model-choice');
@@ -215,11 +229,11 @@ import type { LocalState } from '../local/index.ts';
       select.add(new Option(model.name, model.id));
     if (api) select.add(new Option('Enter a model ID…', CUSTOM_MODEL_ID));
     select.value = draft.modelId;
-    select.disabled = locked;
+    select.disabled = compatible || locked;
     $('custom-model-field').hidden = draft.modelId !== CUSTOM_MODEL_ID;
     $<HTMLInputElement>('manual-model-id').value = draft.customModel;
     $<HTMLInputElement>('manual-model-id').disabled = locked;
-    $('model-refresh').hidden = draft.provider === 'local';
+    $('model-refresh').hidden = compatible || draft.provider === 'local';
     $<HTMLButtonElement>('model-refresh').disabled = locked;
     $('local-model-setup').hidden = draft.provider !== 'local' || !state.local[draft.modelId];
     $('model-description').textContent =
@@ -337,6 +351,12 @@ import type { LocalState } from '../local/index.ts';
     },
   };
   $('model-choice').onchange = (): void => selectModel($<HTMLSelectElement>('model-choice').value);
+  $('compatible-url').oninput = (): void => {
+    if (draft?.provider !== 'compatible') return;
+    draft.baseUrl = $<HTMLInputElement>('compatible-url').value;
+    $<HTMLInputElement>('provider-api-key').value = '';
+    render();
+  };
   $('manual-model-id').oninput = (): void => {
     if (draft) draft.customModel = $<HTMLInputElement>('manual-model-id').value;
     render();
@@ -379,12 +399,14 @@ import type { LocalState } from '../local/index.ts';
       message('Enter an API key.', true);
       return;
     }
-    void action({ action: 'key', provider: draft?.provider, key }).then(r => {
-      if (r.ok) {
-        $<HTMLInputElement>('provider-api-key').value = '';
-        message('API key saved.');
-      }
-    });
+    void action({ action: 'key', provider: draft?.provider, baseUrl: draft?.baseUrl, key }).then(
+      r => {
+        if (r.ok) {
+          $<HTMLInputElement>('provider-api-key').value = '';
+          message('API key saved.');
+        }
+      },
+    );
   };
   $('model-key-remove').onclick = (): void => {
     if (confirm('Remove the saved API key for this provider?'))

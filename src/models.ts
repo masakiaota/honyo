@@ -1,4 +1,4 @@
-export type AIProvider = 'anthropic' | 'openai' | 'google' | 'chatgpt' | 'local';
+export type AIProvider = 'compatible' | 'anthropic' | 'openai' | 'google' | 'chatgpt' | 'local';
 
 export interface ReasoningEffortOption {
   reasoningEffort: string;

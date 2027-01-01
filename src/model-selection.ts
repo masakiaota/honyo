@@ -7,7 +7,10 @@ import {
   getReasoningEffort,
 } from './reasoning-effort.ts';
 
+import { compatibleBaseUrl } from './translation/compatible.ts';
+
 export interface ModelDraft {
+  baseUrl?: string | undefined;
   provider: AIProvider;
   modelId: string;
   customModel: string;
@@ -20,6 +23,7 @@ export const PROVIDERS: Array<{ id: AIProvider; name: string }> = [
   { id: 'openai', name: 'OpenAI API' },
   { id: 'anthropic', name: 'Anthropic API' },
   { id: 'google', name: 'Google API' },
+  { id: 'compatible', name: 'OpenAI-compatible server' },
 ];
 export function resolveDraft(draft: ModelDraft, catalog: Record<string, AIModelInfo>): AIModelInfo {
   if (
@@ -33,7 +37,7 @@ export function resolveDraft(draft: ModelDraft, catalog: Record<string, AIModelI
     throw new Error('Invalid model settings.');
   if (draft.modelId === CUSTOM_MODEL_ID) {
     if (
-      !['openai', 'anthropic', 'google'].includes(draft.provider) ||
+      !['openai', 'anthropic', 'google', 'compatible'].includes(draft.provider) ||
       !draft.customModel.trim() ||
       draft.customModel.length > 200
     )
@@ -71,6 +75,7 @@ export function draftForModel(config: Config, id: string, model: AIModelInfo): M
   return {
     provider: model.provider,
     modelId: id,
+    ...(model.provider === 'compatible' ? { baseUrl: config.compatibleBaseUrl ?? '' } : {}),
     customModel: id === CUSTOM_MODEL_ID ? model.model : '',
     effort: caps.efforts.some(x => x.reasoningEffort === saved) ? (saved ?? null) : null,
     fast: !!caps.fast && !!fast?.includes(model.model),
@@ -94,6 +99,7 @@ export function applyModelDraft(
       [draft.provider]: { modelId: draft.modelId, customModel: draft.customModel },
     },
   };
+  if (model.provider === 'compatible') next.compatibleBaseUrl = compatibleBaseUrl(draft.baseUrl);
   if (draft.modelId === CUSTOM_MODEL_ID)
     next.customModel = { provider: draft.provider as CustomModel['provider'], model: model.model };
   if (model.provider === 'chatgpt') {

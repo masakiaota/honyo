@@ -501,6 +501,14 @@
                   <button id="chatgpt-usage" class="text-button">Manage usage</button>
                   <p id="chatgpt-error" class="help-text" role="status"></p>
                 </div>
+                <div id="compatible-connection" hidden>
+                  <label for="compatible-url">Base URL</label>
+                  <input id="compatible-url" type="url" placeholder="http://127.0.0.1:11434/v1" />
+                  <p class="help-text">
+                    Selected text and instructions go to this server. Only use a server you trust.
+                    An API key is optional and applies to one base URL.
+                  </p>
+                </div>
                 <details id="api-connection" hidden>
                   <summary>Manage API key</summary>
                   <label for="provider-api-key">API key</label

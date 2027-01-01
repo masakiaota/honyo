@@ -112,6 +112,18 @@ Credentials are encrypted with the OS credential storage and saved in the app's 
 2. Open **Settings... → API Keys**, enter the key in the matching provider field, and select **Save**.
 3. Choose a model from that provider in the tray's **AI Model** menu.
 
+### Connect to an OpenAI-compatible server
+
+Start your own server and open **Model Settings → OpenAI-compatible server**.
+Use the API root (for example, `http://127.0.0.1:11434/v1` for Ollama), then enter the model ID served there.
+Leave the key blank for a keyless server. If required, use **Manage API key → Save key** after entering the URL.
+Test a sample before saving the model. Switch back by selecting the previous provider and saving.
+
+Honyo sends the instructions and selected text to that server in one non-streaming Chat Completions request.
+Only use a trusted server. HTTP is limited to loopback. Other addresses require HTTPS.
+The optional key is stored with the other API keys and is only sent to the saved base URL.
+Changing the address does not move the key. Use **Remove key** to forget it.
+
 ### Translate
 
 1. Set **Primary** to the language you usually want to read and **Secondary** to the other language you use.

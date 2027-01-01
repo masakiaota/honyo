@@ -41,8 +41,11 @@ import { isCurrentlyTranslating } from '../keyboard/handler.ts';
 import { getTray } from './tray.ts';
 import { createTrayMenu } from './menu.ts';
 
+import { compatibleBaseUrl } from '../translation/compatible.ts';
+
 const draftSchema = z.object({
-  provider: z.enum(['local', 'chatgpt', 'openai', 'anthropic', 'google']),
+  baseUrl: z.string().optional(),
+  provider: z.enum(['local', 'chatgpt', 'openai', 'anthropic', 'google', 'compatible']),
   modelId: z.string().max(200),
   customModel: z.string().max(200),
   effort: z.string().max(30).nullable(),
@@ -74,7 +77,8 @@ const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('chatgpt-select'), id: z.string().max(100) }),
   z.object({
     action: z.literal('key'),
-    provider: z.enum(['openai', 'anthropic', 'google']),
+    provider: z.enum(['openai', 'anthropic', 'google', 'compatible']),
+    baseUrl: z.string().optional(),
     key: z.string().trim().max(1000),
   }),
 ]);
@@ -118,11 +122,13 @@ export function setupModelSettingsIPC(window: () => BrowserWindow | null): void 
                 : chatgpt.sharing
                   ? 'Connected'
                   : 'Sign-in required'
-              : keyErrors.has(p.id)
-                ? 'Authentication error'
-                : keys[p.id]
-                  ? 'API key saved'
-                  : 'Not configured',
+              : p.id === 'compatible'
+                ? 'API key optional'
+                : keyErrors.has(p.id)
+                  ? 'Authentication error'
+                  : keys[p.id]
+                    ? 'API key saved'
+                    : 'Not configured',
       })),
       models: Object.entries(catalog).map(([id, m]) => ({
         id,
@@ -134,6 +140,8 @@ export function setupModelSettingsIPC(window: () => BrowserWindow | null): void 
       currentId: config.aiModel,
       currentLabel: selected?.name ?? config.aiModel,
       history: config.modelHistory ?? {},
+      compatibleBaseUrl: config.compatibleBaseUrl ?? 'http://127.0.0.1:11434/v1',
+      compatibleKeyUrl: keys.compatible?.baseUrl ?? '',
       custom: config.customModel ?? null,
       local,
       busy: busy || Object.values(local).some(state => state.busy),
@@ -185,6 +193,12 @@ export function setupModelSettingsIPC(window: () => BrowserWindow | null): void 
       } else if (request.action === 'chatgpt-select') {
         await selectChatGPTAccount(request.id);
       } else if (request.action === 'key') {
+        if (request.provider === 'compatible') {
+          const baseUrl = request.key ? compatibleBaseUrl(request.baseUrl) : '';
+          updateApiKeys({ compatible: { baseUrl, key: request.key } });
+          keyErrors.delete(request.provider);
+          return { ok: true };
+        }
         updateApiKeys({ [request.provider]: request.key });
         keyErrors.delete(request.provider);
         void refreshModels();
@@ -214,7 +228,7 @@ export function setupModelSettingsIPC(window: () => BrowserWindow | null): void 
         } else if (draft.provider === 'chatgpt') {
           if (!getChatGPTState().sharing)
             throw new Error('Connect ChatGPT and enable plan usage first.');
-        } else if (!getApiKeys()[draft.provider])
+        } else if (draft.provider !== 'compatible' && !getApiKeys()[draft.provider])
           throw new Error('Save an API key for this provider first.');
         if (request.action === 'save') {
           next = applyModelDraft(getConfig(), draft, getAvailableModels());
